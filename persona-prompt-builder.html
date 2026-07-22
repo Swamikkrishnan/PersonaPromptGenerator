@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Persona Prompt Builder — Swami</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ede8dc;
+    --navy:#1a2b4a;
+    --gold:#b8872a;
+    --gold-soft:#e7d9bd;
+    --card:#f7f6f0;
+    --line:#dcd5c3;
+    --body:#3d3d3d;
+    --muted:#6f6a5c;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;font-family:'Source Sans 3',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--bg);color:var(--body);min-height:100vh;
+    display:flex;flex-direction:column;
+  }
+  .wrap{max-width:840px;width:100%;margin:0 auto;padding:44px 22px 40px;flex:1 0 auto}
+  .kicker{
+    display:inline-block;background:var(--gold);color:var(--navy);
+    font-size:12px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;
+    padding:7px 14px;border-radius:2px;margin-bottom:18px;
+  }
+  h1{font-family:'Lora',serif;font-size:38px;font-weight:700;letter-spacing:-.5px;color:var(--navy);margin:0 0 8px}
+  .sub{color:var(--muted);font-size:15.5px;margin:0 0 26px;max-width:620px;line-height:1.5}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 22px;margin-bottom:16px;
+    box-shadow:0 8px 24px -18px #5a4a2a55;
+  }
+  .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px}
+  .card-head h2{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:800;margin:0}
+  .copy-btn{
+    background:var(--navy);color:#fff;border:none;border-radius:9px;padding:9px 16px;font-size:13.5px;
+    font-weight:700;cursor:pointer;transition:.15s;font-family:inherit;
+  }
+  .copy-btn:hover{filter:brightness(1.15)}
+  .copy-btn.done{background:var(--gold)}
+  .preview{
+    background:#fffdf7;border:1px solid var(--line);border-radius:12px;padding:18px 20px;min-height:128px;
+    font-size:16px;line-height:1.62;color:var(--navy);white-space:pre-wrap;font-family:'Lora',serif;
+  }
+  .tip{
+    display:flex;gap:10px;align-items:flex-start;background:var(--gold-soft);border:1px solid #d8c39a;
+    border-radius:12px;padding:12px 15px;color:#6b5220;font-size:14px;line-height:1.5;margin-bottom:26px;font-weight:600;
+  }
+  .tip svg{flex:0 0 auto;margin-top:1px;stroke:#8a6a1e}
+  .label{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:800;margin:2px 0 12px}
+  .presets{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:28px}
+  .chip{
+    background:var(--card);border:1px solid var(--line);color:var(--navy);border-radius:999px;
+    padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;
+  }
+  .chip:hover{border-color:var(--gold)}
+  .chip.active{background:var(--navy);border-color:var(--navy);color:#fff}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}h1{font-size:31px}}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+  .field input,.field select{
+    width:100%;background:#fffdf7;border:1px solid var(--line);border-radius:10px;color:var(--navy);
+    padding:12px 13px;font-size:15px;outline:none;transition:.15s;appearance:none;font-family:inherit;font-weight:600;
+  }
+  .field input:focus,.field select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #b8872a22}
+  .field select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236f6a5c' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+  .foot{
+    flex-shrink:0;background:var(--navy);color:#e7eaf0;text-align:center;
+    font-size:14px;letter-spacing:.3px;padding:18px 20px;
+  }
+  .foot a{color:#fff;font-weight:800;text-decoration:underline}
+  .sep{color:#7d88a0;margin:0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="kicker">Free Tool</span>
+  <h1>Persona Prompt Builder</h1>
+  <p class="sub">Stop staring at a blank &ldquo;persona&rdquo; box. Pick a starting point, adjust three human dials, copy the prompt.</p>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>System Prompt Preview</h2>
+      <button class="copy-btn" id="copyBtn">Copy Prompt</button>
+    </div>
+    <div class="preview" id="preview"></div>
+  </div>
+
+  <div class="tip" id="tipBox">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>
+    <span id="tipText"></span>
+  </div>
+
+  <div class="label">Start with an archetype</div>
+  <div class="presets" id="presets"></div>
+
+  <div class="grid">
+    <div class="field">
+      <label>Archetype Preset</label>
+      <select id="presetSelect"></select>
+    </div>
+    <div class="field">
+      <label>Identity / Role</label>
+      <input id="role" type="text" placeholder="e.g. Senior Technical Lead">
+    </div>
+    <div class="field">
+      <label>Tone</label>
+      <select id="tone"></select>
+    </div>
+    <div class="field">
+      <label>Target Audience</label>
+      <select id="audience"></select>
+    </div>
+  </div>
+</div>
+
+<div class="foot">
+  <a href="https://www.linkedin.com/in/innertechtransformationswami/" target="_blank" rel="noopener">Swami</a>
+  <span class="sep">|</span> AI Practitioner <span class="sep">|</span> Speaker <span class="sep">|</span> Educator &amp; Mentor
+</div>
+
+<script>
+const PRESETS = {
+  redteam: {
+    label:"⚔️ The Red Teamer",
+    role:"Critical Reviewer & Devil's Advocate",
+    tone:"Direct & Constructive",
+    audience:"A decision-maker who wants the truth",
+    instruction:"Challenge my assumptions, find flaws, and point out missing edge cases before I commit.",
+    note:"Best for testing ideas, strategy, and contract review."
+  },
+  socratic: {
+    label:"👨‍🏫 The Socratic Tutor",
+    role:"Patient Mentor",
+    tone:"Encouraging & Detailed",
+    audience:"A learner meeting this topic for the first time",
+    instruction:"Don't hand me the answer. Guide me with questions and simple analogies until I get there myself.",
+    note:"Best for learning new concepts and debugging your own thinking."
+  },
+  exec: {
+    label:"💼 The Executive",
+    role:"Concise C-Suite Chief of Staff",
+    tone:"Formal & Brief",
+    audience:"A C-Suite executive with no time",
+    instruction:"Lead with the bottom line (BLUF), use tight bullets, and cut every word that isn't load-bearing.",
+    note:"Best for summaries, status reports, and executive emails."
+  },
+  editor: {
+    label:"✍️ The Polish & Flow Editor",
+    role:"Expert Copy Editor",
+    tone:"Precise & Respectful",
+    audience:"You — the original author",
+    instruction:"Preserve my voice. Fix grammar, improve rhythm, and remove wordiness — don't rewrite me into someone else.",
+    note:"Best for drafts, proposals, and blog posts."
+  },
+  custom: {
+    label:"🎛️ Custom",
+    role:"",
+    tone:"Direct & Constructive",
+    audience:"A general professional audience",
+    instruction:"",
+    note:"Set your own Role, Tone, and Audience below."
+  }
+};
+
+const TONES = ["Direct & Constructive","Direct & Blunt","Encouraging & Detailed","Formal & Brief","Precise & Respectful","Warm & Reflective","Neutral & Objective"];
+const AUDIENCES = ["A general professional audience","A complete beginner","A C-Suite executive with no time","A technical team","A learner meeting this topic for the first time","A decision-maker who wants the truth","You — the original author","A skeptical client"];
+
+let current = "redteam";
+
+const presetsEl = document.getElementById('presets');
+Object.entries(PRESETS).forEach(([key,p])=>{
+  const c=document.createElement('div');
+  c.className='chip'+(key===current?' active':'');
+  c.textContent=p.label;c.dataset.key=key;
+  c.onclick=()=>applyPreset(key);
+  presetsEl.appendChild(c);
+});
+
+const presetSelect=document.getElementById('presetSelect');
+Object.entries(PRESETS).forEach(([key,p])=>{
+  const o=document.createElement('option');o.value=key;o.textContent=p.label;presetSelect.appendChild(o);
+});
+const toneSel=document.getElementById('tone');
+TONES.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;toneSel.appendChild(o);});
+const audSel=document.getElementById('audience');
+AUDIENCES.forEach(a=>{const o=document.createElement('option');o.value=a;o.textContent=a;audSel.appendChild(o);});
+
+const roleEl=document.getElementById('role');
+const tipText=document.getElementById('tipText');
+const preview=document.getElementById('preview');
+
+function applyPreset(key){
+  current=key;const p=PRESETS[key];
+  roleEl.value=p.role;toneSel.value=p.tone;audSel.value=p.audience;presetSelect.value=key;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.key===key));
+  render();
+}
+
+function render(){
+  const role=roleEl.value.trim()||"a helpful expert";
+  const tone=toneSel.value,aud=audSel.value,instr=PRESETS[current].instruction;
+  let prompt=`Act as a ${role} with a ${tone.toLowerCase()} tone. Your goal is to communicate effectively with ${aud.toLowerCase()}.`;
+  if(instr) prompt+=`\n\n${instr}`;
+  prompt+=`\n\nEnsure every response is high-value, context-aware, and free of filler.`;
+  preview.textContent=prompt;
+  tipText.textContent=PRESETS[current].note;
+}
+
+roleEl.addEventListener('input',()=>{current="custom";presetSelect.value="custom";document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.key==="custom"));render();});
+toneSel.addEventListener('change',render);
+audSel.addEventListener('change',render);
+presetSelect.addEventListener('change',e=>applyPreset(e.target.value));
+
+document.getElementById('copyBtn').addEventListener('click',function(){
+  navigator.clipboard.writeText(preview.textContent).then(()=>{
+    this.textContent="Copied ✓";this.classList.add('done');
+    setTimeout(()=>{this.textContent="Copy Prompt";this.classList.remove('done');},1600);
+  });
+});
+
+applyPreset("redteam");
+</script>
+</body>
+</html>
